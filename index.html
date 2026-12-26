@@ -7,8 +7,8 @@
 <title>Saving</title>
 <meta name="claude:search" content="Saving คือแอปบันทึกรายรับรายจ่ายภาษาไทย จดรายการแล้วดูสรุปรายวัน รายสัปดาห์ และรายเดือน พร้อมแผนภูมิวงกลมรายรับรายจ่าย กราฟ และหมวดที่ใช้จ่ายมาก ใช้เป็นบัญชีครัวเรือนหรือ expense tracker ได้ทั้งมือถือและคอมพิวเตอร์">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png?v=1.4">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1.4">
 <meta name="theme-color" content="#14493c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Saving">
@@ -125,8 +125,6 @@ h3{font-size:1.05rem;font-weight:600}
 
 .empty{text-align:center;display:grid;gap:10px;justify-items:center}
 .primary{background:var(--accent);color:var(--on-accent);border-radius:12px;padding:13px 18px;font-weight:600;font-family:var(--display);font-size:1.05rem}
-footer{margin-top:16px;display:grid;gap:6px;justify-items:center;text-align:center;font-size:.85rem;color:var(--ink-2)}
-footer .links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 
 /* ฟอร์ม: มือถือ = แผ่นเลื่อนขึ้น */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:94%;overflow-y:auto;background:var(--surface);border-radius:20px 20px 0 0;border-top:1px solid var(--line);
@@ -214,10 +212,6 @@ form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:480px;m
         <button class="arrow" id="next" aria-label="ช่วงถัดไป">›</button>
       </div>
       <div id="report"></div>
-      <footer>
-        <div class="links"><button class="linkbtn" id="demoOn">ดูตัวอย่าง</button></div>
-        <p id="where"></p>
-      </footer>
     </main>
   </div>
 </div>
@@ -226,7 +220,7 @@ form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:480px;m
 <div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">เลิกทำ</button></div>
 
 <script>
-const APP_VERSION = 'V.1.3';
+const APP_VERSION = 'V.1.4';
 document.getElementById('ver').textContent = APP_VERSION;
 const IRON = '<svg class="iron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10C8 6.3 10.4 4.5 13.5 4.5H18c1.9 0 3 1.2 3 3V11" fill="none" stroke="#2c67ad" stroke-width="2.6" stroke-linecap="round"/><path d="M2 17.5C3.6 12 8 9.5 13.5 9.5H21a1 1 0 0 1 1 1v7z" fill="#4a90e2"/><rect x="1.5" y="17" width="21" height="2.6" rx="1.3" fill="#9aa5ad"/><circle cx="15" cy="13.7" r="1.7" fill="#fff"/><g fill="#6fbbe8"><circle cx="6" cy="22" r="1"/><circle cx="11" cy="22" r="1"/><circle cx="16" cy="22" r="1"/></g></svg>';
 const CATS = {
@@ -305,7 +299,6 @@ function startLocal(months = readJson(LOCAL)){
   /* หน้าที่ฝังอยู่ใน claude.ai เป็นเว็บข้ามโดเมน บางเบราว์เซอร์ลบข้อมูลเมื่อปิด */
   const embedded = !!window.claude;
   $('sync').textContent = embedded ? 'เก็บชั่วคราวในเบราว์เซอร์นี้' : 'บันทึกไว้ในเบราว์เซอร์นี้';
-  $('where').textContent = 'ข้อมูลอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย';
   if (embedded){
     $('warn').textContent = '⚠️ รายการที่จดในเครื่องนี้อาจหายเมื่อปิดแอปหรือเบราว์เซอร์ (โดยเฉพาะ iPhone) อย่าใช้เก็บข้อมูลสำคัญ แจ้งคนที่ส่งลิงก์ให้คุณ';
     $('warn').hidden = false;
@@ -359,7 +352,6 @@ async function init(){
       if (!snap.metadata.fromCache){
         clearTimeout(slow);
         $('sync').textContent = 'บันทึกอัตโนมัติ';
-        $('where').textContent = 'ข้อมูลเก็บในบัญชี Claude ของคุณ เปิดเครื่องไหนก็เห็น คนอื่นที่เปิดหน้านี้จะไม่เห็นรายการของคุณ';
         if (!S.ready){ S.ready = true; migrateLocal(); }
       }
       render();
@@ -512,7 +504,6 @@ function render(){
   $('periodTitle').textContent = title; $('periodSub').textContent = sub;
   const t = todayIso(); $('goNow').hidden = iso(s)<=t && iso(e)>=t;
   $('demoBar').hidden = !S.demo;
-  $('demoOn').hidden = !!S.demo;
   $('save').disabled = !S.ready;
 
   const r = $('report');
@@ -633,7 +624,7 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.data
 $('prev').onclick = ()=>shift(-1); $('next').onclick = ()=>shift(1);
 $('goNow').onclick = ()=>{ S.date=todayIso(); S.sel=null; render(); };
 function demo(on){ S.demo = on?demoData():null; S.date=todayIso(); S.sel=null; S.show='e'; if (on) setView('month'); else render(); scrollTo(0,0); }
-$('demoOn').onclick = ()=>demo(true); $('demoOff').onclick = ()=>demo(false);
+$('demoOff').onclick = ()=>demo(false);
 $('report').addEventListener('click',ev=>{
   const b = ev.target.closest('button'); if (!b) return;
   if (b.hasAttribute('data-new')) return openSheet();
